@@ -14,7 +14,7 @@ function isAbsolutePath(value) {
 
 function cleanMoveResult(result, folder) {
   if (result?.status !== 'moved' || typeof result.id !== 'string' || !result.id || typeof result.title !== 'string'
-    || !isAbsolutePath(result.destination) || path.dirname(result.destination).toLowerCase() !== folder.toLowerCase()) {
+    || !isAbsolutePath(result.destination) || path.relative(folder, path.dirname(result.destination)) !== '') {
     return null;
   }
 

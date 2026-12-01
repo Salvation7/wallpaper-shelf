@@ -17,6 +17,7 @@ const rendererUrl = pathToFileURL(rendererFile).href;
 const workshopRootSuffix = path.sep + path.join('steamapps', 'workshop', 'content', '431960');
 const movedWorkshops = new Map();
 let moveHistory = [];
+let moveHistoryReadFailed = false;
 let library = new Map();
 let installedWorkshops = new Map();
 let workshopRoots = new Set();
@@ -62,6 +63,7 @@ async function loadMoveHistory() {
       }
     }
   } catch (error) {
+    moveHistoryReadFailed = true;
     console.error('无法加载移动记录。', error);
   }
 }
@@ -70,8 +72,8 @@ async function saveMoveBatch(report, movedResults) {
   try {
     const batch = createMoveBatch(report.destination, movedResults);
     if (!batch) throw new Error('移动记录无效。');
-    moveHistory.unshift(batch);
     await writeMoveBatch(moveHistoryDirectory(), batch);
+    moveHistory.unshift(batch);
   } catch (error) {
     console.error('无法保存移动记录。', error);
     report.historyWarning = '视频已移动，但本次记录无法保存到磁盘。';
@@ -127,6 +129,7 @@ function scan() {
           filename: project.videoPath ? path.basename(project.videoPath) : ''
         })),
         sources,
+        version: app.getVersion(),
         issues: scanned.issues
       };
     })().finally(() => { scanning = undefined; });
@@ -205,7 +208,10 @@ function registerActions() {
     if (lastDestination && await shell.openPath(lastDestination)) throw new Error('无法打开目标文件夹。');
   });
 
-  handle('library:list-move-history', () => moveHistory);
+  handle('library:list-move-history', () => {
+    if (moveHistoryReadFailed) throw new Error('无法读取移动记录。请检查应用数据目录能否访问，然后重新打开软件。');
+    return moveHistory;
+  });
 
   handle('library:open-move-destination', async (_event, id) => {
     const batch = moveHistory.find(batch => batch.id === id);

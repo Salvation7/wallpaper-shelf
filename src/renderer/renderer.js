@@ -262,6 +262,8 @@ function ingest(snapshot) {
   state.byId = new Map(state.projects.map(project => [project.id, project]));
   state.sources = snapshot.sources;
   state.issues = snapshot.issues;
+  $('app-version').textContent = snapshot.version ? `v${snapshot.version}` : '';
+  $('app-version').hidden = !snapshot.version;
   state.selected = new Set([...state.selected].filter(id => state.byId.has(id)));
   renderNavigation();
   updateFormat();

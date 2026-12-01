@@ -12,7 +12,7 @@ Windows 桌面工具，用于浏览本机 Wallpaper Engine 项目、批量整理
 
 ## 打开便携版
 
-完整解压 Windows x64 便携版 ZIP，双击文件夹内的 `WallpaperShelf.exe`。升级时先退出旧版。移动记录保存在当前 Windows 用户的应用数据中。
+完整解压 Windows x64 便携版 ZIP，双击文件夹内的 `WallpaperShelf.exe`。升级时先退出应用，再用新版替换原便携版文件夹。窗口顶部显示当前版本，移动记录保存在当前 Windows 用户的应用数据中。
 
 ## 从源码运行和打包
 
@@ -24,8 +24,8 @@ npm.cmd exec -- install-electron
 npm.cmd start
 ```
 
-打包命令会在 `dist` 下生成带版本号的 Windows 便携文件夹和 ZIP。
+打包命令会更新 `dist` 下固定名称的 Windows 便携文件夹和 ZIP。
 
 ```powershell
-npm.cmd run build -- --versioned
+npm.cmd run build
 ```
